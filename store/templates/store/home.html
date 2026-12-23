@@ -1,0 +1,348 @@
+
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- HERO BANNER -->
+<section class="green-hero">
+
+    <div class="hero-content">
+
+        <span class="hero-tag">✨ Best Deals for You!</span>
+
+        <h1>
+            Smart Shopping<br>
+            Better Living
+        </h1>
+
+        <p>
+            Discover amazing products<br>
+            at unbeatable prices.
+        </p>
+
+        <a href="{% url 'products' %}" class="hero-button">
+            Shop Now →
+        </a>
+
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+        <div class="hero-circle hero-circle-one"></div>
+        <div class="hero-circle hero-circle-two"></div>
+        <div class="hero-shopping-bag">
+            <div class="bag-handle"></div>
+        </div>
+        <div class="hero-platform"></div>
+    </div>
+
+</section>
+
+
+<!-- BENEFITS SECTION -->
+<section class="benefits-section">
+
+    <div class="benefit-item">
+        <span class="benefit-icon">🚚</span>
+        <div>
+            <strong>Free Shipping</strong>
+            <p>Above ₹999</p>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <span class="benefit-icon">🛡️</span>
+        <div>
+            <strong>Secure Payments</strong>
+            <p>100% Secure</p>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <span class="benefit-icon">📦</span>
+        <div>
+            <strong>Easy Returns</strong>
+            <p>Within 7 Days</p>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <span class="benefit-icon">🎧</span>
+        <div>
+            <strong>24/7 Support</strong>
+            <p>Always Here</p>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- TOP CATEGORIES -->
+<section class="home-categories">
+
+    <div class="home-section-heading">
+        <h2>Top Categories</h2>
+
+        <a href="{% url 'categories' %}">
+            View All →
+        </a>
+    </div>
+
+    <div class="home-category-grid">
+
+        {% for category in categories %}
+
+            <a
+                href="{% url 'category_products' category.id %}"
+                class="home-category-card"
+            >
+
+                <div class="category-icon">
+
+                    {% if category.name == 'Electronics' %}
+                        💻
+                    {% elif category.name == 'Fashion' %}
+                        👕
+                    {% elif category.name == 'Home & Living' %}
+                        🛋️
+                    {% elif category.name == 'Beauty & Personal Care' or category.name == 'Beauty' %}
+                        🧴
+                    {% elif category.name == 'Sports & Fitness' or category.name == 'Sports' %}
+                        ⚽
+                    {% else %}
+                        🛍️
+                    {% endif %}
+
+                </div>
+
+                <h3>{{ category.name }}</h3>
+
+                <span>Explore →</span>
+
+            </a>
+
+        {% empty %}
+
+            <p>No categories available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- POPULAR PRODUCTS -->
+<section class="home-products">
+
+    <div class="home-section-heading">
+
+        <h2>Popular Products</h2>
+
+        <a href="{% url 'products' %}">
+            View All →
+        </a>
+
+    </div>
+
+    <div class="home-product-grid">
+
+        {% for product in products %}
+
+            <div class="home-product-card">
+
+                <!-- PRODUCT IMAGE -->
+                <div class="home-product-image">
+
+                    {% if product.discount_percentage > 0 %}
+                        <span class="home-discount-badge">
+                            {{ product.discount_percentage }}% OFF
+                        </span>
+                    {% endif %}
+
+                    {% if product.image %}
+
+                        <a href="{% url 'product_detail' product.id %}">
+                            <img
+                                src="{{ product.image.url }}"
+                                alt="{{ product.name }}"
+                            >
+                        </a>
+
+                    {% else %}
+
+                        <div class="home-no-image">
+                            🛍️
+                            <p>No image available</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- PRODUCT INFORMATION -->
+                <div class="home-product-info">
+
+                    <h3>
+                        <a href="{% url 'product_detail' product.id %}">
+                            {{ product.name }}
+                        </a>
+                    </h3>
+
+                    <!-- RATING -->
+                    <div class="home-product-rating">
+
+                        {% if product.average_rating %}
+
+                            ⭐ {{ product.average_rating|floatformat:1 }}
+
+                            <small>
+                                ({{ product.total_reviews }} reviews)
+                            </small>
+
+                        {% else %}
+
+                            <small>No ratings yet</small>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- PRICE -->
+                    <div class="home-product-price">
+
+                        {% if product.discount_percentage > 0 %}
+
+                            <del>
+                                ₹{{ product.price|floatformat:2 }}
+                            </del>
+
+                            <strong>
+                                ₹{{ product.get_discounted_price|floatformat:2 }}
+                            </strong>
+
+                        {% else %}
+
+                            <strong>
+                                ₹{{ product.price|floatformat:2 }}
+                            </strong>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- STOCK -->
+                    {% if product.stock > 5 %}
+
+                        <span class="home-stock available">
+                            In Stock
+                        </span>
+
+                    {% elif product.stock > 0 %}
+
+                        <span class="home-stock low">
+                            Only {{ product.stock }} left
+                        </span>
+
+                    {% else %}
+
+                        <span class="home-stock unavailable">
+                            Out of Stock
+                        </span>
+
+                    {% endif %}
+
+                    <!-- PRODUCT BUTTONS -->
+                    <div class="home-product-actions">
+
+                        {% if product.stock > 0 %}
+
+                            <form
+                                action="{% url 'add_to_cart' product.id %}"
+                                method="POST"
+                            >
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="home-cart-button">
+                                    🛒 Add to Cart
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <button
+                                type="button"
+                                class="home-cart-button disabled"
+                                disabled
+                            >
+                                Out of Stock
+                            </button>
+
+                        {% endif %}
+
+                        <a
+                            href="{% url 'add_to_wishlist' product.id %}"
+                            class="home-wishlist-button"
+                            title="Add to Wishlist"
+                        >
+                            ♡
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>No products available.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="home-view-all">
+        <a href="{% url 'products' %}" class="hero-button">
+            Explore All Products →
+        </a>
+    </div>
+
+</section>
+
+
+<!-- ABOUT SHOP EASE -->
+<section class="home-about">
+
+    <h2>Welcome to ShopEase</h2>
+
+    <p>
+        ShopEase makes online shopping simple and convenient.
+        Explore your favourite categories, discover great products
+        and enjoy a smooth shopping experience.
+    </p>
+
+    <a href="{% url 'products' %}">
+        Start Shopping →
+    </a>
+
+</section>
+
+
+<!-- CONTACT SECTION -->
+<section class="home-contact">
+
+    <div>
+        <h2>Need Help?</h2>
+        <p>Our team is here to help you with your shopping experience.</p>
+    </div>
+
+    <a href="{% url 'contact' %}" class="hero-button">
+        Contact Us →
+    </a>
+
+</section>
+
+{% endblock %}

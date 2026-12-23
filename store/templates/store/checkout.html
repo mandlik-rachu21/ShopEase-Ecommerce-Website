@@ -1,0 +1,212 @@
+
+{% extends 'store/base.html' %}
+
+{% block content %}
+
+<div class="checkout-container">
+
+    <h2>Checkout</h2>
+
+    <div class="checkout-layout">
+
+        <!-- Delivery Details -->
+        <div class="checkout-form">
+
+            <h3>Delivery Details</h3>
+
+            <form method="POST" action="{% url 'place_order' %}">
+                {% csrf_token %}
+
+                <label>Customer Name</label>
+                <input type="text" name="customer_name" required>
+
+                <label>Phone Number</label>
+                <input type="tel" name="phone" required>
+
+                <label>Delivery Address</label>
+                <textarea name="address" rows="4" required></textarea>
+
+                <button type="submit">Place Order</button>
+            </form>
+
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+
+            <h3>Order Summary</h3>
+
+            {% for item in cart_products %}
+
+                <div class="summary-item">
+
+                    <div class="checkout-product-info">
+
+                        <strong>{{ item.product.name }}</strong>
+
+                        <p>Quantity: {{ item.quantity }}</p>
+
+                        {% if item.product.discount_percentage > 0 %}
+
+                            <p class="checkout-original-price">
+                                Original: ₹{{ item.product.price }}
+                            </p>
+
+                            <p class="checkout-discounted-price">
+                                Discounted: ₹{{ item.discounted_price|floatformat:2 }}
+                            </p>
+
+                            <span class="discount-badge">
+                                {{ item.product.discount_percentage }}% OFF
+                            </span>
+
+                        {% else %}
+
+                            <p>Price: ₹{{ item.product.price }}</p>
+
+                        {% endif %}
+
+                    </div>
+
+                    <strong>
+                        ₹{{ item.subtotal|floatformat:2 }}
+                    </strong>
+
+                </div>
+
+                <hr>
+
+            {% empty %}
+
+                <p>Your cart is empty.</p>
+
+            {% endfor %}
+
+            <div class="checkout-total">
+
+                <h3>
+                    Total: ₹{{ total_price|floatformat:2 }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* Checkout Styling */
+
+.checkout-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 25px;
+}
+
+.checkout-container h2 {
+    text-align: center;
+    color: #172554;
+    margin-bottom: 30px;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.checkout-form,
+.order-summary {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.checkout-form h3,
+.order-summary h3 {
+    color: #172554;
+    margin-bottom: 20px;
+}
+
+.checkout-form label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+}
+
+.checkout-form input,
+.checkout-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.checkout-form button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    background: #172554;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.checkout-form button:hover {
+    background: #facc15;
+    color: #172554;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.checkout-product-info p {
+    margin: 6px 0;
+}
+
+.checkout-original-price {
+    color: #888;
+    text-decoration: line-through;
+}
+
+.checkout-discounted-price {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+.checkout-total {
+    text-align: right;
+    margin-top: 20px;
+}
+
+.checkout-total h3 {
+    color: #dc2626;
+}
+
+.order-summary hr {
+    margin: 20px 0;
+}
+
+@media (max-width: 700px) {
+
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+
+{% extends 'store/base.html' %}
+
+{% block content %}
+
+<div class="categories-container">
+
+    <!-- Page Heading -->
+    <div class="categories-heading">
+
+        <h2>Shop by Category</h2>
+
+        <p>
+            Explore our different categories and find products
+            that match your needs.
+        </p>
+
+    </div>
+
+    <!-- Category Grid -->
+    <div class="category-grid">
+
+        {% for category in categories %}
+
+            <div class="category-card">
+
+                <div class="category-icon">
+                    🛍️
+                </div>
+
+                <h3>{{ category.name }}</h3>
+
+                <p>
+                    Explore our {{ category.name }} collection.
+                </p>
+
+                <a href="{% url 'category_products' category.id %}">
+                    View Products →
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="no-categories">
+
+                <h3>No Categories Available</h3>
+
+                <p>Please check back later.</p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- Back to Home -->
+    <div class="back-home">
+
+        <a href="{% url 'home' %}">
+            Back to Home
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

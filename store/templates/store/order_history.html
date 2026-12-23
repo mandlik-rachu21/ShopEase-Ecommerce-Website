@@ -1,0 +1,271 @@
+
+{% extends 'store/base.html' %}
+
+{% block content %}
+
+<div class="history-container">
+
+    <h2>My Order History</h2>
+
+    {% if orders %}
+
+    <div class="orders-list">
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <!-- Order Header -->
+            <div class="order-header">
+
+                <h3>Order #{{ order.id }}</h3>
+
+                <span>
+                    {{ order.order_date|date:"d M Y, h:i A" }}
+                </span>
+
+            </div>
+
+            <!-- Order Information -->
+            <div class="order-info">
+
+                <p>
+                    <strong>Customer:</strong>
+                    {{ order.customer_name }}
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    {{ order.phone }}
+                </p>
+
+                <p>
+                    <strong>Address:</strong>
+                    {{ order.address }}
+                </p>
+
+                <p>
+                    <strong>Total Amount:</strong>
+                    <span class="order-total">
+                        ₹{{ order.total_amount|floatformat:2 }}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Order Status:</strong>
+
+                    {% if order.status == 'Pending' %}
+                        <span class="status pending">Pending</span>
+
+                    {% elif order.status == 'Processing' %}
+                        <span class="status processing">Processing</span>
+
+                    {% elif order.status == 'Shipped' %}
+                        <span class="status shipped">Shipped</span>
+
+                    {% elif order.status == 'Delivered' %}
+                        <span class="status delivered">Delivered</span>
+
+                    {% elif order.status == 'Cancelled' %}
+                        <span class="status cancelled">Cancelled</span>
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+            <!-- Download Invoice -->
+            <a
+                href="{% url 'download_invoice' order.id %}"
+                class="invoice-btn"
+            >
+                Download Invoice
+            </a>
+
+            <!-- Cancel Order -->
+            {% if order.status == 'Pending' %}
+
+                <form
+                    method="POST"
+                    action="{% url 'cancel_order' order.id %}"
+                    onsubmit="return confirm('Are you sure you want to cancel this order?');"
+                >
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="cancel-order-btn">
+                        Cancel Order
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <!-- Order Tracking Timeline -->
+            <div class="tracking-section">
+
+                <h4>Track Your Order</h4>
+
+                {% if order.status == 'Cancelled' %}
+
+                    <div class="cancelled-message">
+                        Your order has been cancelled.
+                    </div>
+
+                {% else %}
+
+                    <div class="tracking-timeline">
+
+                        <div class="tracking-step
+                            {% if order.status == 'Pending' or order.status == 'Processing' or order.status == 'Shipped' or order.status == 'Delivered' %}
+                                completed
+                            {% endif %}">
+
+                            <div class="tracking-circle">1</div>
+                            <p>Order Placed</p>
+
+                        </div>
+
+                        <div class="tracking-line
+                            {% if order.status == 'Processing' or order.status == 'Shipped' or order.status == 'Delivered' %}
+                                completed-line
+                            {% endif %}">
+                        </div>
+
+                        <div class="tracking-step
+                            {% if order.status == 'Processing' or order.status == 'Shipped' or order.status == 'Delivered' %}
+                                completed
+                            {% endif %}">
+
+                            <div class="tracking-circle">2</div>
+                            <p>Processing</p>
+
+                        </div>
+
+                        <div class="tracking-line
+                            {% if order.status == 'Shipped' or order.status == 'Delivered' %}
+                                completed-line
+                            {% endif %}">
+                        </div>
+
+                        <div class="tracking-step
+                            {% if order.status == 'Shipped' or order.status == 'Delivered' %}
+                                completed
+                            {% endif %}">
+
+                            <div class="tracking-circle">3</div>
+                            <p>Shipped</p>
+
+                        </div>
+
+                        <div class="tracking-line
+                            {% if order.status == 'Delivered' %}
+                                completed-line
+                            {% endif %}">
+                        </div>
+
+                        <div class="tracking-step
+                            {% if order.status == 'Delivered' %}
+                                completed
+                            {% endif %}">
+
+                            <div class="tracking-circle">4</div>
+                            <p>Delivered</p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            
+<!-- Ordered Products -->
+<div class="order-products">
+
+    <h4>Ordered Products</h4>
+
+    {% for item in order.items.all %}
+
+        <div class="product-row">
+
+            <div class="order-product-details">
+
+                <strong>{{ item.product.name }}</strong>
+
+                <p>Quantity: {{ item.quantity }}</p>
+
+                {% if item.discount_percentage > 0 %}
+
+                    <p class="order-original-price">
+                        Original Price:
+                        <del>₹{{ item.original_price|floatformat:2 }}</del>
+                    </p>
+
+                    <p class="order-discount">
+                        Discount: {{ item.discount_percentage }}% OFF
+                    </p>
+
+                    <p class="order-discounted-price">
+                        Price Paid:
+                        <strong>₹{{ item.price|floatformat:2 }}</strong>
+                    </p>
+
+                {% else %}
+
+                    <p class="order-discounted-price">
+                        Price:
+                        <strong>₹{{ item.price|floatformat:2 }}</strong>
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="order-product-subtotal">
+
+                <span>Subtotal</span>
+
+                <strong>
+                    ₹{{ item.get_subtotal|floatformat:2 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>No products found for this order.</p>
+
+    {% endfor %}
+
+</div>
+
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+        <div class="empty-orders">
+
+            <h3>No Orders Found</h3>
+
+            <p>You haven't placed any orders yet.</p>
+
+            <a href="{% url 'products' %}">
+                Start Shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

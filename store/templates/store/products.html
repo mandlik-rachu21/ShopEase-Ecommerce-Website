@@ -1,0 +1,266 @@
+
+{% extends 'store/base.html' %}
+
+{% block content %}
+
+<h1 class="page-title">Our Products</h1>
+
+<!-- Search and Filter Section -->
+<div class="filter-section">
+
+    <form method="GET" action="{% url 'products' %}">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search products..."
+            value="{{ request.GET.search|default:'' }}"
+        >
+
+        <!-- Category Filter -->
+        <select name="category">
+
+            <option value="">All Categories</option>
+
+            {% for category in categories %}
+
+                <option value="{{ category.id }}"
+                    {% if request.GET.category == category.id|stringformat:"s" %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <input
+            type="number"
+            name="min_price"
+            placeholder="Minimum Price"
+            value="{{ request.GET.min_price|default:'' }}"
+        >
+
+        <input
+            type="number"
+            name="max_price"
+            placeholder="Maximum Price"
+            value="{{ request.GET.max_price|default:'' }}"
+        >
+
+        <select name="sort_by">
+
+            <option value="">Sort By</option>
+
+            <option value="low_to_high"
+                {% if request.GET.sort_by == 'low_to_high' %}selected{% endif %}>
+                Price: Low to High
+            </option>
+
+            <option value="high_to_low"
+                {% if request.GET.sort_by == 'high_to_low' %}selected{% endif %}>
+                Price: High to Low
+            </option>
+
+            <option value="name"
+                {% if request.GET.sort_by == 'name' %}selected{% endif %}>
+                Name: A to Z
+            </option>
+
+        </select>
+
+        <button type="submit">Apply Filters</button>
+
+        <a href="{% url 'products' %}">Clear Filters</a>
+
+    </form>
+
+</div>
+
+<!-- Products Section -->
+<div class="product-container">
+
+    {% for product in products %}
+
+        <div class="product-card">
+
+            <!-- Product Image -->
+            <div class="product-card-image">
+
+                {% if product.image %}
+
+                    <img
+                        src="{{ product.image.url }}"
+                        alt="{{ product.name }}"
+                    >
+
+                {% else %}
+
+                    <p>No image available</p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Product Information -->
+            <div class="product-card-info">
+
+                <h3>{{ product.name }}</h3>
+
+                <!-- Product Rating -->
+                <div class="product-rating">
+
+                    {% if product.average_rating %}
+
+                        <span>
+                            ⭐ {{ product.average_rating|floatformat:1 }}/5
+                        </span>
+
+                        <small>
+                            ({{ product.total_reviews }} reviews)
+                        </small>
+
+                    {% else %}
+
+                        <span>No ratings yet</span>
+
+                    {% endif %}
+
+                </div>
+
+                <p>{{ product.description|truncatewords:15 }}</p>
+
+                <!-- Product Price and Discount -->
+<div class="product-price-section">
+
+    {% if product.discount_percentage > 0 %}
+
+        <p class="original-price">
+            ₹{{ product.price }}
+        </p>
+
+        <h3 class="discounted-price">
+            ₹{{ product.get_discounted_price|floatformat:2 }}
+        </h3>
+
+        <span class="discount-badge">
+            {{ product.discount_percentage }}% OFF
+        </span>
+
+    {% else %}
+
+        <h3 class="product-price">
+            ₹{{ product.price }}
+        </h3>
+
+    {% endif %}
+
+</div>
+
+                <!-- Product Stock Status -->
+                {% if product.stock == 0 %}
+
+                    <span class="out-of-stock">
+                        Out of Stock
+                    </span>
+
+                {% elif product.stock <= 5 %}
+
+                    <span class="low-stock">
+                        Only {{ product.stock }} left!
+                    </span>
+
+                {% else %}
+
+                    <p class="available-stock">
+                        Available Stock: {{ product.stock }}
+                    </p>
+
+                {% endif %}
+
+                <br><br>
+
+                <!-- View Details -->
+                <a href="{% url 'product_detail' product.id %}">
+                    View Details
+                </a>
+
+                <br><br>
+
+                <!-- Add to Cart -->
+                {% if product.stock > 0 %}
+
+                    <form
+                        method="POST"
+                        action="{% url 'add_to_cart' product.id %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            Add to Cart
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <p class="out-of-stock">
+                        Out of Stock
+                    </p>
+
+                {% endif %}
+
+                <br>
+
+                <!-- Add to Wishlist -->
+                <a href="{% url 'add_to_wishlist' product.id %}">
+                    ❤️ Add to Wishlist
+                </a>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="no-products">
+
+            <h2>No Products Found</h2>
+
+            <p>Try changing your search or filters.</p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a href="?{% if request.GET.search %}search={{ request.GET.search|urlencode }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category|urlencode }}&{% endif %}{% if request.GET.min_price %}min_price={{ request.GET.min_price|urlencode }}&{% endif %}{% if request.GET.max_price %}max_price={{ request.GET.max_price|urlencode }}&{% endif %}{% if request.GET.sort_by %}sort_by={{ request.GET.sort_by|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a href="?{% if request.GET.search %}search={{ request.GET.search|urlencode }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category|urlencode }}&{% endif %}{% if request.GET.min_price %}min_price={{ request.GET.min_price|urlencode }}&{% endif %}{% if request.GET.max_price %}max_price={{ request.GET.max_price|urlencode }}&{% endif %}{% if request.GET.sort_by %}sort_by={{ request.GET.sort_by|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

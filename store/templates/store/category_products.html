@@ -1,0 +1,143 @@
+
+{% extends 'store/base.html' %}
+
+{% block content %}
+
+<div class="products-container">
+
+    <!-- Category Heading -->
+    <h2 class="page-title">{{ category.name }}</h2>
+
+    <p class="category-description">
+        Explore products in this category.
+    </p>
+
+    <!-- Product Grid -->
+    <div class="product-grid">
+
+        {% for product in products %}
+
+            <div class="product-card">
+
+                <!-- Product Image -->
+                <div class="product-card-image">
+
+                    {% if product.image %}
+
+                        <img
+                            src="{{ product.image.url }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    {% else %}
+
+                        <p>No image available</p>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Product Name -->
+                <h3>{{ product.name }}</h3>
+
+                <!-- Product Rating -->
+                <div class="product-rating">
+
+                    {% if product.average_rating %}
+
+                        ⭐ {{ product.average_rating|floatformat:1 }}/5
+
+                        <small>
+                            ({{ product.total_reviews }} reviews)
+                        </small>
+
+                    {% else %}
+
+                        <span>No ratings yet</span>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Product Description -->
+                <p>{{ product.description|truncatewords:15 }}</p>
+
+                <!-- Product Price -->
+                <h4>Price: ₹{{ product.price }}</h4>
+
+                <!-- Stock Availability -->
+                {% if product.stock > 0 %}
+
+                    <p class="stock-available">
+                        In Stock: {{ product.stock }}
+                    </p>
+
+                {% else %}
+
+                    <p class="stock-unavailable">
+                        Out of Stock
+                    </p>
+
+                {% endif %}
+
+                <!-- View Details -->
+                <a href="{% url 'product_detail' product.id %}">
+                    View Details
+                </a>
+
+                <br><br>
+
+                <!-- Add to Cart -->
+                {% if product.stock > 0 %}
+
+                    <form
+                        action="{% url 'add_to_cart' product.id %}"
+                        method="POST"
+                    >
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            Add to Cart
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <button type="button" disabled>
+                        Out of Stock
+                    </button>
+
+                {% endif %}
+
+                <br>
+
+                <!-- Wishlist -->
+                <a href="{% url 'add_to_wishlist' product.id %}">
+                    ❤️ Add to Wishlist
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="no-products">
+                <h3>No Products Available</h3>
+                <p>No products available in this category.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <br>
+
+    <!-- Back to Categories -->
+    <a href="{% url 'categories' %}">
+        Back to Categories
+    </a>
+
+</div>
+
+{% endblock %}

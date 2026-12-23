@@ -1,0 +1,111 @@
+
+{% extends 'store/base.html' %}
+
+{% block content %}
+
+<div class="success-container">
+
+    <div class="success-card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Order Placed Successfully!</h1>
+
+        <p>Thank you for shopping with ShopEase.</p>
+
+        <p>Your order has been received successfully.</p>
+
+        {% if order %}
+        <div class="order-details">
+            <h3>Order Details</h3>
+
+            <p><strong>Order ID:</strong> #{{ order.id }}</p>
+            <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+            <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
+            <p><strong>Order Date:</strong> {{ order.order_date }}</p>
+        </div>
+        {% endif %}
+
+        <div class="success-buttons">
+            <a href="{% url 'products' %}">Continue Shopping</a>
+            <a href="{% url 'order_history' %}">View My Orders</a>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+.success-container {
+    min-height: 70vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+}
+
+.success-card {
+    background: white;
+    max-width: 650px;
+    width: 100%;
+    padding: 40px 25px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+}
+
+.success-icon {
+    width: 75px;
+    height: 75px;
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 45px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+}
+
+.success-card h1 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.success-card p {
+    margin: 10px 0;
+    color: #555;
+}
+
+.order-details {
+    background: #f5f6fa;
+    padding: 20px;
+    margin: 25px 0;
+    border-radius: 8px;
+    text-align: left;
+}
+
+.order-details h3 {
+    color: #172554;
+    margin-bottom: 15px;
+}
+
+.success-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.success-buttons a {
+    background: #172554;
+    color: white;
+    padding: 12px 20px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.success-buttons a:hover {
+    background: #facc15;
+    color: #172554;
+}
+</style>
+
+{% endblock %}

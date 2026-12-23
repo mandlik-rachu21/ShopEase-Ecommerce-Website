@@ -1,0 +1,41 @@
+
+{% extends 'store/base.html' %}
+
+{% block content %}
+
+<div class="auth-container">
+
+    <h2>Contact Us</h2>
+
+    <p>Have a question? Send us a message.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" name="name" placeholder="Enter your name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Subject</label>
+            <input type="text" name="subject" placeholder="Enter subject" required>
+        </div>
+
+        <div class="form-group">
+            <label>Message</label>
+            <textarea name="message" rows="5" placeholder="Write your message" required></textarea>
+        </div>
+
+        <button type="submit">Send Message</button>
+
+    </form>
+
+</div>
+
+{% endblock %}
